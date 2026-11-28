@@ -4,9 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <title>smeach</title>
-    <script type="module" crossorigin src="/assets/index-GN3I1SZB.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CmITQBPP.css">
+    <script>
+      // Resolves the saved theme before first paint, so the page never flashes
+      // the wrong palette. src/lib/theme.ts owns the same logic afterwards.
+      (function () {
+        try {
+          var saved = localStorage.getItem('smeach.theme')
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          var root = document.documentElement
+          root.dataset.theme = dark ? 'dark' : 'light'
+          root.style.colorScheme = dark ? 'dark' : 'light'
+        } catch (e) {}
+      })()
+    </script>
+    <script type="module" crossorigin src="/assets/index-BLFB2fsn.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BI9GC96r.css">
   </head>
   <body>
     <div id="root"></div>

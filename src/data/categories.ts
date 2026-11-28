@@ -1,103 +1,95 @@
 /**
  * Category tree.
  *
- * A board lives at a URL path made of its own slugs, e.g. `/cs`, `/cs/cpp`,
- * `/cs/ai/llm`. Panels are a *presentation* grouping used on the home page
- * only — they are not part of the URL, which keeps paths short ( `/cs` rather
- * than `/stem/cs` ) as drawn on the wireframe.
+ * One kind of thing all the way down: a *board*, addressed by its slugs joined
+ * with `/`. The first segment is always a broad category, so a path reads
+ * `/stem`, `/stem/cs`, `/stem/cs/cpp`, `/stem/cs/ai/llm` — the home page's
+ * headers are these categories, and every one of them is a real page.
+ *
+ * Categories used to be home-page-only "panels" kept out of the URL to keep
+ * paths short; see `upgradeBoardPath` for the rewrite of paths saved then.
  */
 
 export type Board = {
-  /** Full URL path without a leading slash, e.g. "cs/cpp". */
+  /** Full URL path without a leading slash, e.g. "stem/cs/cpp". */
   path: string
   /** Display name, e.g. "C++". */
   title: string
-  /** One line shown on the home page / board header. */
+  /** One-line description. Kept as content, no longer rendered in the UI. */
   blurb: string
 }
 
-export type Panel = {
-  id: string
-  title: string
-  /** Paths of the top-level boards shown inside this panel. */
-  boards: string[]
-}
-
 export const BOARDS: Board[] = [
-  // ── STEM ────────────────────────────────────────────────────────────────
-  { path: 'cs', title: 'Computer Science', blurb: 'Everything that compiles, crashes or scales.' },
-  { path: 'cs/c', title: 'C', blurb: 'Pointers, segfaults and undefined behaviour.' },
-  { path: 'cs/cpp', title: 'C++', blurb: 'Templates, RAII and build times.' },
-  { path: 'cs/python', title: 'Python', blurb: 'Scripts, data work and packaging pain.' },
-  { path: 'cs/web', title: 'Web', blurb: 'Frontend, backend and the bits between.' },
-  { path: 'cs/ai', title: 'AI & ML', blurb: 'Models, training and evaluation.' },
-  { path: 'cs/ai/llm', title: 'LLMs', blurb: 'Prompting, finetuning, inference.' },
-  { path: 'cs/ai/vision', title: 'Vision', blurb: 'Images, video and perception.' },
-  { path: 'cs/theory', title: 'Theory', blurb: 'Complexity, automata, proofs.' },
-  { path: 'cs/sysadmin', title: 'Systems', blurb: 'Linux, networking, ops.' },
-  { path: 'maths', title: 'Mathematics', blurb: 'Pure, applied and everything cursed.' },
-  { path: 'maths/analysis', title: 'Analysis', blurb: 'Limits, measure, functional.' },
-  { path: 'maths/stats', title: 'Statistics', blurb: 'Inference, probability, modelling.' },
-  { path: 'maths/discrete', title: 'Discrete', blurb: 'Graphs, combinatorics, logic.' },
-  { path: 'physics', title: 'Physics', blurb: 'From quantum to cosmology.' },
-  { path: 'eng', title: 'Engineering', blurb: 'Mechanical, electrical, civil.' },
-  { path: 'bio', title: 'Biology', blurb: 'Cells, genomes, ecosystems.' },
-  { path: 'chem', title: 'Chemistry', blurb: 'Reactions, labs and safety sheets.' },
+  // ── /uni ────────────────────────────────────────────────────────────────
+  { path: 'uni', title: 'University', blurb: 'The institution and the people in it.' },
+  { path: 'uni/campus', title: 'Campus', blurb: 'Buildings, facilities, what is open.' },
+  { path: 'uni/societies', title: 'Societies', blurb: 'Clubs, committees and joining things.' },
+  { path: 'uni/news', title: 'News', blurb: 'What the university just did.' },
+  { path: 'uni/majors', title: 'Majors', blurb: 'Picking a subject and living with it.' },
+  { path: 'uni/social', title: 'Social', blurb: 'Nights out, meetups, people.' },
+  { path: 'uni/sports', title: 'Sports', blurb: 'Teams, fixtures and the gym.' },
+  { path: 'uni/housing', title: 'Housing', blurb: 'Halls, lets and landlords.' },
+  { path: 'uni/events', title: 'Events', blurb: 'What is on and when.' },
+  { path: 'uni/info', title: 'Info', blurb: 'Admin, money, careers and how things work.' },
 
-  // ── Campus ──────────────────────────────────────────────────────────────
-  { path: 'courses', title: 'Courses', blurb: 'Module-by-module threads.' },
-  { path: 'courses/comp3000', title: 'COMP3000', blurb: 'Final year project.' },
-  { path: 'courses/comp2001', title: 'COMP2001', blurb: 'Software engineering.' },
-  { path: 'courses/math1004', title: 'MATH1004', blurb: 'Linear algebra.' },
-  { path: 'exams', title: 'Exams', blurb: 'Revision, past papers, resits.' },
-  { path: 'housing', title: 'Housing', blurb: 'Halls, lets and landlords.' },
-  { path: 'societies', title: 'Societies', blurb: 'Clubs, events and socials.' },
-  { path: 'careers', title: 'Careers', blurb: 'Placements, grad schemes, CVs.' },
+  // ── /plym ───────────────────────────────────────────────────────────────
+  { path: 'plym', title: 'Plymouth', blurb: 'The city beyond campus.' },
+  { path: 'plym/places', title: 'Places', blurb: 'Where to go, eat and sit down.' },
+  { path: 'plym/news', title: 'News', blurb: 'The city, not the campus.' },
 
-  // ── Misc ────────────────────────────────────────────────────────────────
-  { path: 'vgame', title: 'Video Games', blurb: 'Playing them, arguing about them.' },
-  { path: 'vgame/fps', title: 'FPS', blurb: 'Shooters and aim trainers.' },
-  { path: 'vgame/rpg', title: 'RPG', blurb: 'Builds, lore and 200-hour saves.' },
-  { path: 'vgame/indie', title: 'Indie', blurb: 'Small teams, strange ideas.' },
-  { path: 'discourse', title: 'Discourse', blurb: 'The long arguments board.' },
-  { path: 'discourse/tech', title: 'Tech', blurb: 'Industry, tooling, hot takes.' },
-  { path: 'discourse/campus', title: 'Campus', blurb: 'University life and policy.' },
-  { path: 'discourse/media', title: 'Media', blurb: 'Film, TV, internet culture.' },
-  { path: 'music', title: 'Music', blurb: 'Listening, playing, recommending.' },
-  { path: 'film', title: 'Film & TV', blurb: 'Watchlists and arguments.' },
-  { path: 'food', title: 'Food', blurb: 'Cooking on a student budget.' },
+  // ── /academia ───────────────────────────────────────────────────────────
+  { path: 'academia', title: 'Academia', blurb: 'Subjects, courses and the learning itself.' },
+  { path: 'academia/courses', title: 'Courses', blurb: 'Module-by-module threads.' },
+  { path: 'academia/courses/psych', title: 'Psychology', blurb: 'Cognition, method, replication.' },
+  { path: 'academia/courses/compsci', title: 'Computer Science', blurb: 'Everything that compiles, crashes or scales.' },
+  { path: 'academia/courses/maths', title: 'Mathematics', blurb: 'Pure, applied and everything cursed.' },
+  { path: 'academia/courses/philo', title: 'Philosophy', blurb: 'Arguments that do not end.' },
+  { path: 'academia/courses/bio', title: 'Biology', blurb: 'Cells, genomes, ecosystems.' },
+  { path: 'academia/courses/law', title: 'Law', blurb: 'Cases, statutes and reading lists.' },
+  { path: 'academia/courses/econ', title: 'Economics', blurb: 'Models, data and arguing about both.' },
+  { path: 'academia/humanities', title: 'Humanities', blurb: 'History, languages and literature as study.' },
+  { path: 'academia/stem', title: 'STEM', blurb: 'Science and engineering at large.' },
+  { path: 'academia/til', title: 'Today I Learned', blurb: 'One thing you did not know this morning.' },
+  { path: 'academia/medicine', title: 'Medicine', blurb: 'Clinical study and practice.' },
+  { path: 'academia/health', title: 'Health', blurb: 'Sleep, stress and seeing a GP.' },
 
-  // ── Life ────────────────────────────────────────────────────────────────
-  { path: 'fitness', title: 'Fitness', blurb: 'Lifting, running, recovery.' },
-  { path: 'health', title: 'Health', blurb: 'Sleep, stress and seeing a GP.' },
-  { path: 'money', title: 'Money', blurb: 'Budgets, loans and part-time work.' },
-  { path: 'advice', title: 'Advice', blurb: 'Ask people who have been there.' },
+  // ── /interests ──────────────────────────────────────────────────────────
+  { path: 'interests', title: 'Interests', blurb: 'What you do when you are not working.' },
+  { path: 'interests/literature', title: 'Literature', blurb: 'Reading for its own sake.' },
+  { path: 'interests/vidgames', title: 'Video Games', blurb: 'Playing them, arguing about them.' },
+  { path: 'interests/anime', title: 'Anime', blurb: 'Seasonal and otherwise.' },
+  { path: 'interests/movies', title: 'Movies', blurb: 'Watchlists and arguments.' },
+  { path: 'interests/series', title: 'Series', blurb: 'Television, week by week.' },
+  { path: 'interests/hobbies', title: 'Hobbies', blurb: 'Music, food, kit and everything else.' },
 
-  // ── Creative ────────────────────────────────────────────────────────────
-  { path: 'art', title: 'Art', blurb: 'Drawing, painting, critique.' },
-  { path: 'writing', title: 'Writing', blurb: 'Prose, poetry and feedback.' },
-  { path: 'audio', title: 'Audio', blurb: 'Production, mixing, gear.' },
-  { path: 'photo', title: 'Photography', blurb: 'Shots, kit and editing.' },
+  // ── /life ───────────────────────────────────────────────────────────────
+  { path: 'life', title: 'Life & General', blurb: 'Everything else, and the people behind it.' },
+  { path: 'life/stories', title: 'Stories', blurb: 'Things that happened to you.' },
+  { path: 'life/support', title: 'Support', blurb: 'Ask people who have been there.' },
+  { path: 'life/connect', title: 'Connect', blurb: 'Find someone to do a thing with.' },
 
-  // ── Meta ────────────────────────────────────────────────────────────────
-  { path: 'announce', title: 'Announcements', blurb: 'Site news.' },
-  { path: 'feedback', title: 'Feedback', blurb: 'Tell us what is broken.' },
-  { path: 'offtopic', title: 'Off-topic', blurb: 'Everything else.' },
-]
-
-export const PANELS: Panel[] = [
-  { id: 'stem', title: 'STEM', boards: ['cs', 'maths', 'physics', 'eng', 'bio', 'chem'] },
-  { id: 'campus', title: 'Campus', boards: ['courses', 'exams', 'housing', 'societies', 'careers'] },
-  { id: 'misc', title: 'Misc', boards: ['vgame', 'discourse', 'music', 'film', 'food'] },
-  { id: 'life', title: 'Life', boards: ['fitness', 'health', 'money', 'advice'] },
-  { id: 'creative', title: 'Creative', boards: ['art', 'writing', 'audio', 'photo'] },
-  { id: 'meta', title: 'Meta', boards: ['announce', 'feedback', 'offtopic'] },
+  // ── /creative ───────────────────────────────────────────────────────────
+  { path: 'creative', title: 'Creative', blurb: 'Making things and showing them to people.' },
+  { path: 'creative/art', title: 'Art', blurb: 'Drawing, painting, photography, critique.' },
+  { path: 'creative/writing', title: 'Writing', blurb: 'Prose, poetry and feedback.' },
+  { path: 'creative/dev', title: 'Dev', blurb: 'Things you are building.' },
+  { path: 'creative/youtube', title: 'YouTube', blurb: 'Channels, editing, uploads.' },
 ]
 
 const BY_PATH = new Map(BOARDS.map((b) => [b.path, b]))
 
 export function getBoard(path: string): Board | undefined {
   return BY_PATH.get(path)
+}
+
+/** The board's own slug: "cpp" of "stem/cs/cpp". What the UI labels it with. */
+export function leaf(path: string): string {
+  return path.split('/').pop() ?? path
+}
+
+/** The broad categories: the top level of the tree, and the home page's headers. */
+export function categories(): Board[] {
+  return childBoards('')
 }
 
 /** Direct children of a board path ("" for top level). */
@@ -123,7 +115,96 @@ export function breadcrumb(path: string): Board[] {
   return out
 }
 
-/** The nearest ancestor that has siblings worth listing in the sidebar. */
+/** The category a board sits in — the sidebar is headed by it. */
 export function sidebarRoot(path: string): string {
   return path.split('/')[0] ?? ''
+}
+
+/** Where each pre-category top-level slug moved to, when there was no /uni. */
+const LEGACY_CATEGORY: Record<string, string> = {
+  cs: 'stem', maths: 'stem', physics: 'stem', eng: 'stem', bio: 'stem', chem: 'stem',
+  courses: 'campus', exams: 'campus', housing: 'campus', societies: 'campus', careers: 'campus',
+  vgame: 'misc', discourse: 'misc', music: 'misc', film: 'misc', food: 'misc',
+  fitness: 'life', health: 'life', money: 'life', advice: 'life',
+  art: 'creative', writing: 'creative', audio: 'creative', photo: 'creative',
+  announce: 'meta', feedback: 'meta', offtopic: 'meta',
+}
+
+/**
+ * Every board of the previous tree, and the board of this one that took its
+ * content. The destinations are deliberately coarse: several old boards fold
+ * into one new one, because the new tree is organised by what a thread is
+ * about rather than by subject depth.
+ */
+const MOVED: Record<string, string> = {
+  stem: 'academia/stem',
+  'stem/cs': 'academia/courses/compsci',
+  'stem/cs/c': 'academia/courses/compsci',
+  'stem/cs/cpp': 'academia/courses/compsci',
+  'stem/cs/python': 'academia/courses/compsci',
+  'stem/cs/web': 'creative/dev',
+  'stem/cs/ai': 'academia/courses/compsci',
+  'stem/cs/ai/llm': 'academia/courses/compsci',
+  'stem/cs/ai/vision': 'academia/courses/compsci',
+  'stem/cs/theory': 'academia/courses/compsci',
+  'stem/cs/sysadmin': 'creative/dev',
+  'stem/maths': 'academia/courses/maths',
+  'stem/maths/analysis': 'academia/courses/maths',
+  'stem/maths/stats': 'academia/courses/maths',
+  'stem/maths/discrete': 'academia/courses/maths',
+  'stem/physics': 'academia/stem',
+  'stem/eng': 'academia/stem',
+  'stem/bio': 'academia/courses/bio',
+  'stem/chem': 'academia/stem',
+  campus: 'uni',
+  'campus/courses': 'academia/courses',
+  'campus/courses/comp3000': 'academia/courses/compsci',
+  'campus/courses/comp2001': 'academia/courses/compsci',
+  'campus/courses/math1004': 'academia/courses/maths',
+  'campus/exams': 'academia/courses',
+  'campus/housing': 'uni/housing',
+  'campus/societies': 'uni/societies',
+  'campus/careers': 'uni/info',
+  misc: 'interests',
+  'misc/vgame': 'interests/vidgames',
+  'misc/vgame/fps': 'interests/vidgames',
+  'misc/vgame/rpg': 'interests/vidgames',
+  'misc/vgame/indie': 'interests/vidgames',
+  'misc/discourse': 'interests/hobbies',
+  'misc/discourse/tech': 'creative/dev',
+  'misc/discourse/campus': 'uni/campus',
+  'misc/discourse/media': 'interests/series',
+  'misc/music': 'interests/hobbies',
+  'misc/film': 'interests/movies',
+  'misc/food': 'interests/hobbies',
+  'life/fitness': 'uni/sports',
+  'life/health': 'academia/health',
+  'life/money': 'uni/info',
+  'life/advice': 'life/support',
+  'creative/audio': 'interests/hobbies',
+  'creative/photo': 'creative/art',
+  meta: 'life',
+  'meta/announce': 'uni/news',
+  'meta/feedback': 'life/stories',
+  'meta/offtopic': 'life/stories',
+}
+
+/** Where a thread lands when its board has no successor at all. */
+const FALLBACK = 'life/stories'
+
+/**
+ * Rewrites a board path saved against an earlier tree, so a thread reappears
+ * somewhere real instead of on a board that no longer exists. Handles both
+ * earlier shapes: paths with a category segment, and the older ones without.
+ */
+export function upgradeBoardPath(path: string): string {
+  if (BY_PATH.has(path)) return path
+  const moved = MOVED[path]
+  if (moved) return moved
+  // Older still: no category segment. Put the one it had back, then move it —
+  // and mind that some boards kept their path, so are absent from MOVED.
+  const category = LEGACY_CATEGORY[path.split('/')[0] ?? '']
+  const withCategory = category ? `${category}/${path}` : ''
+  if (BY_PATH.has(withCategory)) return withCategory
+  return MOVED[withCategory] ?? FALLBACK
 }

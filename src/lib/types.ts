@@ -1,5 +1,12 @@
 import type { FormatId } from '../data/formats'
 
+/** An uploaded image, downscaled and stored inline as a data URL. */
+export type Attachment = {
+  url: string
+  width: number
+  height: number
+}
+
 export type Thread = {
   id: number
   boardPath: string
@@ -10,8 +17,10 @@ export type Thread = {
   createdAt: number
   lastReplyAt: number
   replyCount: number
-  /** Prototype stand-in for an attachment: draws a generated thumbnail. */
+  /** True when the thread has any attachment, real or generated. */
   hasImage: boolean
+  /** The uploaded image. Absent on seeded threads, which draw a placeholder. */
+  image?: Attachment
 }
 
 export type Post = {

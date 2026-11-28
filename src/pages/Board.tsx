@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { breadcrumb, getBoard } from '../data/categories'
+import { breadcrumb, getBoard, leaf } from '../data/categories'
 import { FORMATS, type FormatId } from '../data/formats'
 import { listThreads, opPost, tagsInBoard, useDb } from '../lib/store'
 import type { Sort } from '../lib/types'
 import { Sidebar } from '../components/Sidebar'
 import { ThreadCard } from '../components/ThreadCard'
 import { NewThreadForm } from '../components/NewThreadForm'
+import { useMasonry } from '../lib/masonry'
 
 /**
  * Filters live in the query string (`?fmt=`, `?tag=`, `?sort=`) so a filtered
@@ -30,6 +31,8 @@ export function Board({ boardPath }: { boardPath: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, boardPath, params.toString()],
   )
+
+  const cards = useMasonry<HTMLDivElement>(threads.map((t) => t.id).join(','))
 
   function toggleParam(key: string, value: string) {
     const next = new URLSearchParams(params)
@@ -72,13 +75,12 @@ export function Board({ boardPath }: { boardPath: string }) {
           {crumbs.map((c, i) => (
             <span key={c.path}>
               <Link to={`/${c.path}`} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
-                {c.path.split('/').pop()}
+                {leaf(c.path)}
               </Link>
               {i < crumbs.length - 1 && <span className="sep">/</span>}
             </span>
           ))}
         </nav>
-        <p className="pathbar-blurb">{board.blurb}</p>
       </div>
 
       <div className="board-grid">
@@ -153,7 +155,7 @@ export function Board({ boardPath }: { boardPath: string }) {
           {threads.length === 0 ? (
             <p className="empty">Nothing matches these filters yet. Start the thread.</p>
           ) : (
-            <div className="cards">
+            <div className="cards" ref={cards}>
               {threads.map((t) => (
                 <ThreadCard
                   key={t.id}

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { buildSeed } from '../data/seed'
-import { isInSubtree } from '../data/categories'
-import type { FormatId } from '../data/formats'
-import type { Db, Post, Sort, Thread } from './types'
+import { isInSubtree, upgradeBoardPath } from '../data/categories'
+import { upgradeFormat, type FormatId } from '../data/formats'
+import type { Attachment, Db, Post, Sort, Thread } from './types'
 import { hotScore } from './rank'
 import { anonToken } from './identity'
 
@@ -15,7 +15,13 @@ import { anonToken } from './identity'
  * them changes.
  */
 
-const KEY = 'smeach.db.v2'
+const KEY = 'smeach.db.v4'
+/**
+ * Earlier databases, newest first. v3 used the previous board tree; v2 also
+ * addressed boards without their category, e.g. `cs/cpp`. Both had formats
+ * that no longer exist.
+ */
+const LEGACY_KEYS = ['smeach.db.v3', 'smeach.db.v2']
 
 export const TITLE_MAX = 100
 export const BODY_MAX = 4000
@@ -25,6 +31,14 @@ function load(): Db {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) return JSON.parse(raw) as Db
+    for (const legacyKey of LEGACY_KEYS) {
+      const legacy = localStorage.getItem(legacyKey)
+      if (legacy) {
+        const migrated = migrate(JSON.parse(legacy) as Db)
+        save(migrated)
+        return migrated
+      }
+    }
   } catch {
     // Corrupt or unreadable storage — fall through to a fresh seed.
   }
@@ -33,12 +47,38 @@ function load(): Db {
   return seeded
 }
 
+/**
+ * Carries a thread from an earlier database onto a board and a format that
+ * still exist, rather than leaving it somewhere unreachable.
+ */
+function migrate(d: Db): Db {
+  return {
+    ...d,
+    threads: d.threads.map((t) => ({
+      ...t,
+      boardPath: upgradeBoardPath(t.boardPath),
+      format: upgradeFormat(t.format),
+    })),
+  }
+}
+
+let saveFailed = false
+
 function save(db: Db) {
   try {
     localStorage.setItem(KEY, JSON.stringify(db))
+    saveFailed = false
   } catch {
-    // Quota or private mode: the session still works, it just will not persist.
+    // Quota or private mode. The session still works in memory, but the user
+    // deserves to know their post will not survive a reload — images are large
+    // enough that this is a realistic outcome, not a theoretical one.
+    saveFailed = true
   }
+}
+
+/** True once a write to localStorage has failed; surfaced in the footer. */
+export function persistFailed(): boolean {
+  return saveFailed
 }
 
 let db: Db = load()
@@ -126,7 +166,7 @@ export type NewThread = {
   format: FormatId
   tags: string[]
   body: string
-  hasImage: boolean
+  image?: Attachment | null
 }
 
 export function validateThread(input: NewThread): string | null {
@@ -152,7 +192,8 @@ export function createThread(input: NewThread): number {
     createdAt: now,
     lastReplyAt: now,
     replyCount: 0,
-    hasImage: input.hasImage,
+    hasImage: Boolean(input.image),
+    ...(input.image ? { image: input.image } : {}),
   }
   const post: Post = {
     id: db.nextPostId,

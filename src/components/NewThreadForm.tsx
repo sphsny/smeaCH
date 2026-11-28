@@ -1,23 +1,50 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FORMATS, type FormatId } from '../data/formats'
+import { DEFAULT_FORMAT, FORMATS, type FormatId } from '../data/formats'
 import { BODY_MAX, TAGS_MAX, TITLE_MAX, createThread, parseTagInput } from '../lib/store'
+import { ACCEPT, attachmentSize, processImage } from '../lib/images'
+import type { Attachment } from '../lib/types'
 
 export function NewThreadForm({ boardPath, onClose }: { boardPath: string; onClose: () => void }) {
   const navigate = useNavigate()
+  const fileRef = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState('')
-  const [format, setFormat] = useState<FormatId>('discussion')
+  const [format, setFormat] = useState<FormatId>(DEFAULT_FORMAT)
   const [tagText, setTagText] = useState('')
   const [body, setBody] = useState('')
-  const [hasImage, setHasImage] = useState(false)
+  const [image, setImage] = useState<Attachment | null>(null)
+  const [imageName, setImageName] = useState('')
+  const [reading, setReading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const tags = parseTagInput(tagText)
 
+  async function pickFile(file: File | undefined) {
+    if (!file) return
+    setReading(true)
+    setError(null)
+    try {
+      setImage(await processImage(file))
+      setImageName(file.name)
+    } catch (err) {
+      setImage(null)
+      setImageName('')
+      setError(err instanceof Error ? err.message : 'That image could not be used.')
+    } finally {
+      setReading(false)
+    }
+  }
+
+  function clearFile() {
+    setImage(null)
+    setImageName('')
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault()
     try {
-      const id = createThread({ boardPath, title, format, tags, body, hasImage })
+      const id = createThread({ boardPath, title, format, tags, body, image })
       navigate(`/${boardPath}/t/${id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
@@ -97,15 +124,40 @@ export function NewThreadForm({ boardPath, onClose }: { boardPath: string; onClo
         />
       </label>
 
-      <label className="check">
-        <input type="checkbox" checked={hasImage} onChange={(e) => setHasImage(e.target.checked)} />
-        Attach an image <em>(prototype: generates a placeholder)</em>
-      </label>
+      <div className="field">
+        <span className="field-label">Image <em>optional</em></span>
+        <div className="upload">
+          <input
+            ref={fileRef}
+            id="thread-image"
+            className="upload-input"
+            type="file"
+            accept={ACCEPT}
+            onChange={(e) => void pickFile(e.target.files?.[0])}
+          />
+          <label className="btn upload-btn" htmlFor="thread-image">
+            {reading ? 'Reading…' : image ? 'Choose another' : 'Choose image'}
+          </label>
+          {image ? (
+            <>
+              <img className="upload-preview" src={image.url} alt="" />
+              <span className="hint upload-meta">
+                {imageName} · {image.width}×{image.height} · {attachmentSize(image)}
+              </span>
+              <button type="button" className="link-btn" onClick={clearFile}>
+                Remove
+              </button>
+            </>
+          ) : (
+            <span className="hint">PNG, JPEG, WebP or GIF. Resized to fit this browser's storage.</span>
+          )}
+        </div>
+      </div>
 
       {error && <p className="error">{error}</p>}
 
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-primary" disabled={reading}>
           Post thread
         </button>
       </div>

@@ -25,9 +25,19 @@ export function ThreadCard({
       <Link className="card-hit" to={threadUrl(thread)}>
         <span className="sr-only">{thread.title}</span>
       </Link>
-      {thread.hasImage && (
-        <div className="card-thumb" style={{ backgroundImage: thumbnail(thread.id) }} aria-hidden="true" />
-      )}
+      {thread.image ? (
+        <img
+          className="card-thumb"
+          src={thread.image.url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          /* Known up front, so masonry does not reflow when the image arrives. */
+          style={{ aspectRatio: `${thread.image.width} / ${thread.image.height}` }}
+        />
+      ) : thread.hasImage ? (
+        <div className="card-thumb card-thumb-gen" style={{ backgroundImage: thumbnail(thread.id) }} aria-hidden="true" />
+      ) : null}
       <div className="card-main">
         <div className="card-top">
           <span className={`fmt fmt-${thread.format}`}>[{formatLabel(thread.format)}]</span>

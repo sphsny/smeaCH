@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { breadcrumb } from '../data/categories'
+import { breadcrumb, leaf } from '../data/categories'
 import { formatLabel } from '../data/formats'
 import { BODY_MAX, addPost, getThread, useDb } from '../lib/store'
 import { anonToken, posterId } from '../lib/identity'
@@ -13,6 +13,7 @@ export function Thread({ boardPath, threadId }: { boardPath: string; threadId: n
   const found = getThread(db, threadId)
   const boxRef = useRef<HTMLTextAreaElement>(null)
   const [body, setBody] = useState('')
+  const [zoom, setZoom] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   if (!found) {
@@ -57,7 +58,7 @@ export function Thread({ boardPath, threadId }: { boardPath: string; threadId: n
           <Link to="/">/</Link>
           {crumbs.map((c, i) => (
             <span key={c.path}>
-              <Link to={`/${c.path}`}>{c.path.split('/').pop()}</Link>
+              <Link to={`/${c.path}`}>{leaf(c.path)}</Link>
               {i < crumbs.length - 1 && <span className="sep">/</span>}
             </span>
           ))}
@@ -67,9 +68,22 @@ export function Thread({ boardPath, threadId }: { boardPath: string; threadId: n
       </div>
 
       <article className="thread-head">
-        {thread.hasImage && (
-          <div className="thread-image" style={{ backgroundImage: thumbnail(thread.id) }} aria-hidden="true" />
-        )}
+        {thread.image ? (
+          <button
+            type="button"
+            className={`thread-media thread-image-btn${zoom ? ' is-zoom' : ''}`}
+            onClick={() => setZoom((v) => !v)}
+            aria-label={zoom ? 'Shrink image' : 'Expand image'}
+          >
+            <img src={thread.image.url} alt={`Image attached to "${thread.title}"`} />
+          </button>
+        ) : thread.hasImage ? (
+          <div
+            className="thread-media thread-image-gen"
+            style={{ backgroundImage: thumbnail(thread.id) }}
+            aria-hidden="true"
+          />
+        ) : null}
         <span className={`fmt fmt-${thread.format}`}>[{formatLabel(thread.format)}]</span>
         <h1 className="thread-title">{thread.title}</h1>
         {thread.tags.length > 0 && (

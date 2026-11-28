@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { childBoards, getBoard, sidebarRoot } from '../data/categories'
+import { childBoards, leaf, sidebarRoot } from '../data/categories'
 
 /**
  * Left rail of a board page: sibling/child boards, then the tags present in
@@ -19,7 +19,6 @@ export function Sidebar({
   onClearTags: () => void
 }) {
   const root = sidebarRoot(boardPath)
-  const rootBoard = getBoard(root)
   // Show the children of the current board if it has any, otherwise its siblings.
   const own = childBoards(boardPath)
   const listRoot = own.length ? boardPath : boardPath.split('/').slice(0, -1).join('/')
@@ -31,7 +30,6 @@ export function Sidebar({
         <h2 className="side-head">
           <Link to={`/${root}`}>/{root}</Link>
         </h2>
-        {rootBoard && <p className="side-blurb">{rootBoard.blurb}</p>}
         <ul className="side-list">
           {listRoot !== boardPath && (
             <li>
@@ -43,7 +41,7 @@ export function Sidebar({
           {items.map((b) => (
             <li key={b.path}>
               <Link className={`side-link${b.path === boardPath ? ' is-active' : ''}`} to={`/${b.path}`}>
-                /{b.path.split('/').pop()}
+                /{leaf(b.path)}
               </Link>
             </li>
           ))}
