@@ -5,6 +5,7 @@ import { BODY_MAX, TAGS_MAX, TITLE_MAX, createThread, parseTagInput } from '../l
 import { ACCEPT, attachmentSize, processImage } from '../lib/images'
 import type { Attachment } from '../lib/types'
 
+/** The post form, as an imageboard table: label cells on the left, fields on the right. */
 export function NewThreadForm({ boardPath, onClose }: { boardPath: string; onClose: () => void }) {
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -27,8 +28,7 @@ export function NewThreadForm({ boardPath, onClose }: { boardPath: string; onClo
       setImage(await processImage(file))
       setImageName(file.name)
     } catch (err) {
-      setImage(null)
-      setImageName('')
+      clearFile()
       setError(err instanceof Error ? err.message : 'That image could not be used.')
     } finally {
       setReading(false)
@@ -52,115 +52,125 @@ export function NewThreadForm({ boardPath, onClose }: { boardPath: string; onClo
   }
 
   return (
-    <form className="panel form" onSubmit={submit}>
-      <div className="form-head">
-        <h2>New thread in /{boardPath}</h2>
-        <button type="button" className="link-btn" onClick={onClose}>
-          Cancel
-        </button>
-      </div>
-
-      <label className="field">
-        <span className="field-label">
-          Title <em>{title.length}/{TITLE_MAX}</em>
-        </span>
-        <input
-          value={title}
-          maxLength={TITLE_MAX}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Say the thing in one line"
-          autoFocus
-        />
-      </label>
-
-      <fieldset className="field">
-        <legend className="field-label">Format</legend>
-        <div className="radio-row">
-          {FORMATS.map((f) => (
-            <label key={f.id} className={`fmt-pick${format === f.id ? ' is-on' : ''}`} title={f.hint}>
-              <input
-                type="radio"
-                name="format"
-                value={f.id}
-                checked={format === f.id}
-                onChange={() => setFormat(f.id)}
-              />
-              {f.label}
-            </label>
-          ))}
+    <div className="postform-outer">
+      <form className="postform" onSubmit={submit} aria-label={`New thread in /${boardPath}/`}>
+        <table className="post-table">
+          <tbody>
+            <tr>
+              <th>
+                <label htmlFor="nt-subject">Subject</label>
+                <small>
+                  {title.length}/{TITLE_MAX}
+                </small>
+              </th>
+              <td>
+                <div className="with-submit">
+                  <input
+                    id="nt-subject"
+                    type="text"
+                    value={title}
+                    maxLength={TITLE_MAX}
+                    onChange={(e) => setTitle(e.target.value)}
+                    autoFocus
+                  />
+                  <button type="submit" className="btn" disabled={reading}>
+                    New Thread
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th id="nt-format">Format</th>
+              <td>
+                <div className="radio-row" role="radiogroup" aria-labelledby="nt-format">
+                  {FORMATS.map((f) => (
+                    <label key={f.id} className={`fmt-pick fmt-${f.id}`} title={f.hint}>
+                      <input
+                        type="radio"
+                        name="format"
+                        value={f.id}
+                        checked={format === f.id}
+                        onChange={() => setFormat(f.id)}
+                      />
+                      {f.label}
+                    </label>
+                  ))}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <label htmlFor="nt-tags">Tags</label>
+                <small>
+                  {tags.length}/{TAGS_MAX}
+                </small>
+              </th>
+              <td>
+                <input
+                  id="nt-tags"
+                  type="text"
+                  value={tagText}
+                  onChange={(e) => setTagText(e.target.value)}
+                  placeholder="revision, past-papers"
+                />
+                {tags.length > 0 && <div className="tag-preview">{tags.map((t) => `#${t}`).join(' ')}</div>}
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <label htmlFor="nt-body">Comment</label>
+                <small>
+                  {body.length}/{BODY_MAX}
+                </small>
+              </th>
+              <td>
+                <textarea
+                  id="nt-body"
+                  value={body}
+                  maxLength={BODY_MAX}
+                  rows={6}
+                  onChange={(e) => setBody(e.target.value)}
+                  placeholder={'>greentext\n>>1234 to quote a post'}
+                />
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <label htmlFor="nt-file">File</label>
+                <small>optional</small>
+              </th>
+              <td>
+                <input
+                  ref={fileRef}
+                  id="nt-file"
+                  className="file-input"
+                  type="file"
+                  accept={ACCEPT}
+                  onChange={(e) => void pickFile(e.target.files?.[0])}
+                />
+                {reading && <div className="hint">Reading…</div>}
+                {image && (
+                  <div className="upload">
+                    <img className="upload-preview" src={image.url} alt="" />
+                    <span className="hint upload-meta">
+                      {imageName} ({image.width}×{image.height}, {attachmentSize(image)})
+                    </span>
+                    <button type="button" className="link-btn" onClick={clearFile}>
+                      [remove]
+                    </button>
+                  </div>
+                )}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div className="form-foot">
+          {error ? <p className="error">{error}</p> : <span className="hint">Images are resized to fit this browser's storage.</span>}
+          <button type="button" className="link-btn" onClick={onClose}>
+            [cancel]
+          </button>
         </div>
-      </fieldset>
-
-      <label className="field">
-        <span className="field-label">
-          Tags <em>{tags.length}/{TAGS_MAX}</em>
-        </span>
-        <input
-          value={tagText}
-          onChange={(e) => setTagText(e.target.value)}
-          placeholder="comma separated, e.g. revision, past-papers"
-        />
-        {tags.length > 0 && (
-          <ul className="chips">
-            {tags.map((t) => (
-              <li key={t}>
-                <span className="chip">#{t}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </label>
-
-      <label className="field">
-        <span className="field-label">
-          Body <em>{body.length}/{BODY_MAX}</em>
-        </span>
-        <textarea
-          value={body}
-          maxLength={BODY_MAX}
-          rows={7}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder={'Start a line with > for greentext.\nUse >>1234 to quote a post.'}
-        />
-      </label>
-
-      <div className="field">
-        <span className="field-label">Image <em>optional</em></span>
-        <div className="upload">
-          <input
-            ref={fileRef}
-            id="thread-image"
-            className="upload-input"
-            type="file"
-            accept={ACCEPT}
-            onChange={(e) => void pickFile(e.target.files?.[0])}
-          />
-          <label className="btn upload-btn" htmlFor="thread-image">
-            {reading ? 'Reading…' : image ? 'Choose another' : 'Choose image'}
-          </label>
-          {image ? (
-            <>
-              <img className="upload-preview" src={image.url} alt="" />
-              <span className="hint upload-meta">
-                {imageName} · {image.width}×{image.height} · {attachmentSize(image)}
-              </span>
-              <button type="button" className="link-btn" onClick={clearFile}>
-                Remove
-              </button>
-            </>
-          ) : (
-            <span className="hint">PNG, JPEG, WebP or GIF. Resized to fit this browser's storage.</span>
-          )}
-        </div>
-      </div>
-
-      {error && <p className="error">{error}</p>}
-
-      <div className="form-actions">
-        <button type="submit" className="btn btn-primary" disabled={reading}>
-          Post thread
-        </button>
-      </div>
-    </form>
+      </form>
+    </div>
   )
 }

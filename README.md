@@ -98,6 +98,9 @@ Other sorts: **new** (newest threads) and **active** (most recent reply).
 
 ## Getting started
 
+Needs Node **20.19+ or 22.12+** (Vite 7). On Windows with nvm-windows:
+`nvm install 22.12.0` then `nvm use 22.12.0`.
+
 ```bash
 npm install
 ```
@@ -147,14 +150,14 @@ smeach/
 │   │   ├── hash.ts         FNV-1a
 │   │   ├── theme.ts        light/dark/system, resolved to a data attribute
 │   │   ├── images.ts       upload: decode, downscale, re-encode to a data URL
-│   │   ├── masonry.ts      row-span packing for the variable-height card grid
 │   │   └── thumb.ts        generated placeholder thumbnails (seeded threads)
 │   ├── components/
-│   │   ├── Layout.tsx      masthead, footer, demo reset
-│   │   ├── ThreadCard.tsx
-│   │   ├── Sidebar.tsx     sub-boards and tag filters
+│   │   ├── Layout.tsx      [ board list ] bar, footer, demo reset
+│   │   ├── BoardHeader.tsx banner, /board/ - Title, breadcrumb
+│   │   ├── BoardOptions.tsx nearby boards, format/tag filters, sort
+│   │   ├── ThreadCard.tsx  one catalog tile
 │   │   ├── PostBody.tsx    greentext and >>N rendering
-│   │   └── NewThreadForm.tsx
+│   │   └── NewThreadForm.tsx  the post-form table
 │   └── pages/
 │       ├── Home.tsx
 │       ├── Board.tsx
@@ -324,6 +327,56 @@ The board tree and the format list were both replaced outright.
   script in `index.html` before first paint (so no flash of the wrong palette)
   and by `src/lib/theme.ts` thereafter. While on *system* it tracks the OS
   live via `matchMedia`.
+
+**2026-11-29 — the imageboard look.**
+
+The whole front end was restyled as a classic imageboard. No features
+or data changed; `store.ts` and everything under `data/` are untouched.
+
+- *Palette and texture.* Light was a periwinkle `#EEF2FF` page fading down from
+  a darker band at the top, faint 1px scanlines over it (`--scan`; set it to
+  `transparent` to drop them), red tahoma titles, `#98E` label cells,
+  `#D6DAF0` reply boxes. Dark is the "Tomorrow" palette. The theme switch is
+  unchanged.
+- *Board list, not masthead.* A sticky `[ smeach ] [ uni / plym / … ]` bar
+  replaces the centred wordmark. Sticky rather than fixed, so it never covers
+  the page; on a phone it stays one line and scrolls sideways.
+- *Banner, title, breadcrumb.* Every board and thread page opens with the
+  logo, `/compsci/ - Computer Science` and a `home / academia / courses /
+  compsci` breadcrumb. The home page's logo is 1.5× the board pages'
+  (222px → 294px tall from 900px up).
+- *Home is two boxes:* a three-column board directory (two on tablets, one on
+  phones) with thread counts, and the active threads as a catalog.
+- *Boards are catalogs.* Fixed-width 196px tiles, centred, text centred:
+  thumbnail, `R: n / 2h ago`, format, subject in bold running into the
+  excerpt, tags. Two fluid columns below 560px. Masonry is gone (`masonry.ts`
+  deleted): tiles in a row stretch to the tallest, which reads as even rows.
+- *The sidebar became option rows.* Boards, Format, Tags and Sort by are
+  labelled lines of bracketed text above the catalog, so there is no drawer
+  on mobile. Sort is a `<select>`. `Sidebar.tsx` was replaced by
+  `BoardOptions.tsx`.
+- *Post forms are tables* with label cells, behind `[Start a New Thread]`.
+  The thread page has the reply form at the top under a "Posting mode:
+  Reply" bar, as imageboards do; clicking a `No.` still quotes into it.
+- *Posts read like an imageboard.* The OP sits on the page with its image
+  floated left (click to expand in place); replies are inline-block boxes
+  with right and bottom borders. The intro line is `[Format] Subject
+  Anonymous ID: … (OP) 29/11/26 (Sun) 14:03 No.1001`, with the absolute date
+  from `boardDate()` and the relative time kept as its tooltip.
+
+**2026-11-30 — palettes.**
+
+- *Ocean is the default palette:* sea-foam page, deep-teal titles and label
+  cells, navy "smea", coral for urgent things (the posting-mode bar, OP badge,
+  `>>N` links, hover). Its dark variant is deep-sea navy with cyan links.
+- *Earlier palettes are kept for comparison.* A dropdown in the top bar, next
+  to the theme switch, picks Ocean or Cream (the 2026-11-30 warm parchment).
+  Each has a light and a dark variant; Cream's dark is "Tomorrow". The
+  original periwinkle palette has been removed. It is applied as
+  `data-palette` on `<html>`, saved in `localStorage` (`smeach.palette`) and set
+  before first paint by `index.html`; `src/lib/palette.ts` owns it afterwards.
+  This is a development aid: remove the `<select>` in `Layout.tsx` and the
+  unused palette blocks in `styles.css` once one is chosen.
 
 ## Deploying
 

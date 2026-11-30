@@ -11,18 +11,29 @@
       // the wrong palette. src/lib/theme.ts owns the same logic afterwards.
       (function () {
         try {
+          // Dark is the default: only an explicit 'light', or 'system' with a
+          // light OS setting, gives the light board.
           var saved = localStorage.getItem('smeach.theme')
           var dark =
-            saved === 'dark' ||
-            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            saved === 'light'
+              ? false
+              : saved === 'system'
+                ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                : true
           var root = document.documentElement
           root.dataset.theme = dark ? 'dark' : 'light'
           root.style.colorScheme = dark ? 'dark' : 'light'
+          // Colour palette (dev dropdown); src/lib/palette.ts owns it afterwards.
+          var palette = localStorage.getItem('smeach.palette')
+          root.dataset.palette = /^(ocean|cream)$/.test(palette || '') ? palette : 'ocean'
+          // Tile text alignment; src/lib/align.ts owns it afterwards.
+          var align = localStorage.getItem('smeach.align')
+          root.dataset.align = align === 'left' ? 'left' : 'center'
         } catch (e) {}
       })()
     </script>
-    <script type="module" crossorigin src="/assets/index-BLFB2fsn.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BI9GC96r.css">
+    <script type="module" crossorigin src="/assets/index-Ckvf8v_l.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CEhNoro7.css">
   </head>
   <body>
     <div id="root"></div>

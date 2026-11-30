@@ -8,12 +8,16 @@ import { useSyncExternalStore } from 'react'
  * <html>, so it needs no `prefers-color-scheme` block of its own — the
  * preference is resolved here and in the bootstrap script in index.html,
  * which runs before first paint so the page never flashes the wrong palette.
+ *
+ * `dark` is the default: a first-time visitor gets the dark board whatever
+ * their OS is set to, and only an explicit choice is stored.
  */
 
 export type Theme = 'system' | 'light' | 'dark'
 
 const KEY = 'smeach.theme'
 export const THEMES: Theme[] = ['system', 'light', 'dark']
+export const DEFAULT_THEME: Theme = 'dark'
 
 const listeners = new Set<() => void>()
 const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
@@ -23,9 +27,9 @@ function read(): Theme {
     const raw = localStorage.getItem(KEY)
     if (raw === 'light' || raw === 'dark' || raw === 'system') return raw
   } catch {
-    // Private mode: fall back to following the OS.
+    // Private mode: fall back to the default.
   }
-  return 'system'
+  return DEFAULT_THEME
 }
 
 let theme: Theme = read()
@@ -47,7 +51,9 @@ function apply(t: Theme) {
 export function setTheme(next: Theme) {
   theme = next
   try {
-    if (next === 'system') localStorage.removeItem(KEY)
+    // The default is the unstored state; `system` is now an explicit choice
+    // and has to be written, or it would read back as the default.
+    if (next === DEFAULT_THEME) localStorage.removeItem(KEY)
     else localStorage.setItem(KEY, next)
   } catch {
     // Not persisted; the choice still holds for this session.
@@ -58,7 +64,7 @@ export function setTheme(next: Theme) {
 
 /** Cycles system → light → dark → system, for the masthead button. */
 export function nextTheme(current: Theme): Theme {
-  return THEMES[(THEMES.indexOf(current) + 1) % THEMES.length] ?? 'system'
+  return THEMES[(THEMES.indexOf(current) + 1) % THEMES.length] ?? DEFAULT_THEME
 }
 
 // While following the OS, track it.
