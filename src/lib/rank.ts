@@ -14,6 +14,15 @@ export function hotScore(t: Thread): number {
   return 1.5 * Math.log10(t.replyCount + 1) + t.lastReplyAt / 1000 / 45000
 }
 
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+/** Imageboard-style absolute stamp, day first: `29/11/26 (Sun) 14:03`. */
+export function boardDate(ts: number): string {
+  const d = new Date(ts)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${p(d.getFullYear() % 100)} (${DAYS[d.getDay()]}) ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
 export function relativeTime(ts: number, now = Date.now()): string {
   const s = Math.max(1, Math.round((now - ts) / 1000))
   if (s < 60) return `${s}s ago`

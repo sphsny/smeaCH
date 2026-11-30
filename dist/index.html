@@ -18,13 +18,16 @@
           var root = document.documentElement
           root.dataset.theme = dark ? 'dark' : 'light'
           root.style.colorScheme = dark ? 'dark' : 'light'
+          // Colour palette (dev dropdown); src/lib/palette.ts owns it afterwards.
+          var palette = localStorage.getItem('smeach.palette')
+          root.dataset.palette = /^(ocean|cream)$/.test(palette || '') ? palette : 'ocean'
         } catch (e) {}
       })()
     </script>
-    <script type="module" crossorigin src="/assets/index-BLFB2fsn.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BI9GC96r.css">
+    <script type="module" crossorigin src="/assets/index-DrAEgvnC.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-8E8MHQRQ.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"></div>
   </body>
 </html>
