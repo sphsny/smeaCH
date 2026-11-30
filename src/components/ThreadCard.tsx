@@ -3,24 +3,26 @@ import type { Thread } from '../lib/types'
 import { formatLabel } from '../data/formats'
 import { relativeTime } from '../lib/rank'
 import { thumbnail } from '../lib/thumb'
-import { excerpt } from './PostBody'
 
 export function threadUrl(t: Thread) {
   return `/${t.boardPath}/t/${t.id}`
 }
 
+
+
 /**
  * One catalog tile, imageboard-style: thumbnail, `R: n` stats line, then the
- * subject in bold running straight into the opening post's text. The whole
- * tile is a link; the board and tag links sit above that hit area.
+ * subject. The tile carries no body text — the subject alone has to sell the
+ * thread, so it is what the fixed square gives space to first: the thumbnail
+ * gives up height to fit the title and tags, and only a title with nothing
+ * left to take from costs the tags their row.
+ * The whole tile is a link; the board and tag links sit above that hit area.
  */
 export function ThreadCard({
   thread,
-  preview,
   showBoard = false,
 }: {
   thread: Thread
-  preview: string
   showBoard?: boolean
 }) {
   return (
@@ -54,7 +56,6 @@ export function ThreadCard({
       </div>
       <p className="tile-text">
         <strong className="tile-subject">{thread.title}</strong>
-        {excerpt(preview)}
       </p>
       {thread.tags.length > 0 && (
         <p className="tile-tags">

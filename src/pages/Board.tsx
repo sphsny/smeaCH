@@ -2,12 +2,18 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getBoard } from '../data/categories'
 import type { FormatId } from '../data/formats'
-import { listThreads, opPost, tagsInBoard, useDb } from '../lib/store'
+import { listThreads, tagsInBoard, useDb } from '../lib/store'
 import type { Sort } from '../lib/types'
 import { BoardHeader } from '../components/BoardHeader'
 import { BoardOptions } from '../components/BoardOptions'
 import { ThreadCard } from '../components/ThreadCard'
 import { NewThreadForm } from '../components/NewThreadForm'
+
+/** The two orderings, as the pair of buttons beside the catalog heading. */
+const SORTS: { id: Sort; label: string }[] = [
+  { id: 'hot', label: 'Popular' },
+  { id: 'recent', label: 'Last reply' },
+]
 
 /**
  * A board is its catalog. Filters live in the query string (`?fmt=`, `?tag=`,
@@ -85,18 +91,31 @@ export function Board({ boardPath }: { boardPath: string }) {
         tags={tags}
         activeTags={activeTags}
         activeFormats={activeFormats}
-        sort={sort}
         onToggleTag={(t) => toggleParam('tag', t)}
         onClearTags={clearTags}
         onToggleFormat={(f) => toggleParam('fmt', f)}
-        onSort={setSort}
       />
 
       <hr />
 
-      <h2 className="catalog-head">
-        Catalog <span className="catalog-count">({threads.length} thread{threads.length === 1 ? '' : 's'})</span>
-      </h2>
+      <div className="catalog-bar">
+        <div className="catalog-sort" role="group" aria-label="Sort threads">
+          {SORTS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={`opt-btn${sort === s.id ? ' is-on' : ''}`}
+              aria-pressed={sort === s.id}
+              onClick={() => setSort(s.id)}
+            >
+              [{s.label}]
+            </button>
+          ))}
+        </div>
+        <h2 className="catalog-head">
+          Catalog <span className="catalog-count">({threads.length} thread{threads.length === 1 ? '' : 's'})</span>
+        </h2>
+      </div>
 
       {threads.length === 0 ? (
         <p className="empty">Nothing matches these filters yet. Start the thread.</p>
@@ -106,7 +125,6 @@ export function Board({ boardPath }: { boardPath: string }) {
             <ThreadCard
               key={t.id}
               thread={t}
-              preview={opPost(db, t.id)?.body ?? ''}
               showBoard={t.boardPath !== boardPath}
             />
           ))}

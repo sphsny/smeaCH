@@ -38,7 +38,7 @@ function renderInline(line: string) {
 }
 
 /** First ~N characters of a post, with quote lines stripped, for card previews. */
-export function excerpt(text: string, max = 180): string {
+export function excerpt(text: string, max = 100): string {
   const flat = text
     .split('\n')
     .filter((l) => !l.startsWith('>'))

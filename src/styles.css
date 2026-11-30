@@ -204,7 +204,7 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  font: 14px/1.35 var(--font);
+  font: 16.8px/1.35 var(--font);
   background-color: var(--bg);
   background-image:
     repeating-linear-gradient(to bottom, var(--scan) 0 1px, transparent 1px 3px),
@@ -250,7 +250,7 @@ code { font-family: var(--mono); font-size: 0.95em; }
   cursor: pointer; flex: 0 0 auto;
   padding: 2px 10px; border-radius: 2px;
   background: var(--btn-bg); border: 1px solid var(--input-border); color: var(--text);
-  font: 13px var(--font);
+  font: 15.6px var(--font);
 }
 .btn:hover { border-color: var(--link); }
 .btn:disabled { opacity: .6; cursor: default; }
@@ -264,7 +264,7 @@ code { font-family: var(--mono); font-size: 0.95em; }
   padding: 5px 8px;
   background: var(--bar-bg); border-bottom: 1px solid var(--line);
   box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
-  color: var(--bar-text); font-size: 13px;
+  color: var(--bar-text); font-size: 15.6px;
 }
 .boardlist-nav {
   flex: 1; min-width: 0;
@@ -292,6 +292,19 @@ code { font-family: var(--mono); font-size: 0.95em; }
 }
 .theme-btn:hover { color: var(--link-hover); }
 
+/* Tile text alignment. Sized to the icon, so it stays a small square next to
+   the theme button rather than a labelled control. */
+.align-btn {
+  flex: 0 0 auto; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 18px; padding: 0;
+  background: var(--btn-bg); border: 1px solid var(--input-border); border-radius: 2px;
+  color: var(--link);
+}
+.align-btn:hover { border-color: var(--link); color: var(--link-hover); }
+.align-btn[aria-pressed='true'] { background: var(--highlight); color: var(--text); }
+.align-ico { display: block; fill: currentcolor; }
+
 /* ── Page frame ──────────────────────────────────────────────────────── */
 .page { max-width: 1110px; margin: 0 auto; padding: 0 6px 12px; }
 .home { max-width: 980px; }
@@ -307,14 +320,14 @@ code { font-family: var(--mono); font-size: 0.95em; }
 .logo-home { height: 222px; }
 
 .site-title, .board-title {
-  font: bold 20pt/1.15 var(--font-title);
+  font: bold 24pt/1.15 var(--font-title);
   letter-spacing: -2px; color: var(--title);
   margin-top: 6px;
 }
-.site-title { font-size: 28pt; }
+.site-title { font-size: 33.6pt; }
 .wordmark-base { color: var(--wordmark); }
 
-.subtitle { margin: 3px 0 0; font-size: 12px; color: var(--title); }
+.subtitle { margin: 3px 0 0; font-size: 14.4px; color: var(--title); }
 .crumbs a { text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
 .crumbs a[aria-current='page'] { color: var(--text); font-weight: bold; }
@@ -323,7 +336,7 @@ code { font-family: var(--mono); font-size: 0.95em; }
 .foot {
   margin-top: 8px; padding: 12px 8px 28px;
   border-top: 1px solid var(--line);
-  text-align: center; font-size: 11px; color: var(--muted);
+  text-align: center; font-size: 13.2px; color: var(--muted);
   display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: baseline;
 }
 .foot-warn { flex: 1 0 100%; margin: 0; color: var(--capcode); font-weight: bold; }
@@ -332,7 +345,7 @@ code { font-family: var(--mono); font-size: 0.95em; }
 .box { background: var(--box-bg); border: 1px solid var(--line); margin: 0 0 12px; }
 .box-title {
   background: var(--th-bg); color: var(--th-text);
-  font-size: 15px; font-weight: bold; padding: 4px 8px;
+  font-size: 18px; font-weight: bold; padding: 4px 8px;
 }
 .box-content { padding: 8px; }
 
@@ -345,7 +358,7 @@ code { font-family: var(--mono); font-size: 0.95em; }
 
 .dir { display: grid; grid-template-columns: 1fr; gap: 12px 24px; }
 
-.dir-head { font-size: 14px; margin-bottom: 3px; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
+.dir-head { font-size: 16.8px; margin-bottom: 3px; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
 .dir-head a { text-decoration: none; }
 .dir-name { font-weight: normal; color: var(--muted); }
 
@@ -354,15 +367,15 @@ code { font-family: var(--mono); font-size: 0.95em; }
 .dir-board { text-decoration: none; font-weight: bold; }
 .dir-board:hover { text-decoration: underline; }
 .dir-title { color: var(--text); }
-.dir-count { color: var(--muted); font-size: 11px; }
-.dir-kids { margin: 1px 0 0 14px; font-size: 12px; color: var(--bar-text); }
+.dir-count { color: var(--muted); font-size: 13.2px; }
+.dir-kids { margin: 1px 0 0 14px; font-size: 14.4px; color: var(--bar-text); }
 .dir-kids a { text-decoration: none; }
 
 /* ── Board: toggle, options ──────────────────────────────────────────── */
 .post-toggle { text-align: center; margin: 10px 0; }
-.big-toggle { font-size: 17px; font-weight: bold; padding: 4px 0; }
+.big-toggle { font-size: 20.4px; font-weight: bold; padding: 4px 0; }
 
-.opts { display: grid; gap: 6px; margin: 6px 0; font-size: 13px; }
+.opts { display: grid; gap: 6px; margin: 6px 0; font-size: 15.6px; }
 .opt-row { display: flex; gap: 8px; align-items: baseline; }
 .opt-label { flex: 0 0 58px; color: var(--muted); font-weight: bold; }
 .opt-vals {
@@ -388,29 +401,48 @@ nav.opt-vals { gap: 3px 0; }
 .opt-btn.is-on.fmt-challenge { color: var(--fmt-challenge); }
 .opt-count { color: var(--muted); font-weight: normal; margin-left: 1px; font-size: 0.9em; }
 
-.sort-select {
-  font: 13px var(--font); padding: 1px 2px;
-  background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text);
+/* ── Catalog ─────────────────────────────────────────────────────────── */
+/* The sort pair sits hard left while "Catalog" stays centred on the page:
+   the empty third column balances the first. Stacks under 560px. */
+.catalog-bar {
+  display: grid; grid-template-columns: 1fr; gap: 2px 10px;
+  align-items: baseline; margin: 4px 0 8px;
+}
+.catalog-sort { justify-self: start; display: flex; gap: 0 8px; }
+/* The sort pair marks its active option with weight and a lighter colour
+   alone — no highlight block behind it, unlike the format and tag filters
+   that share .opt-btn. */
+.catalog-sort .opt-btn.is-on {
+  background: none; padding-inline: 0;
+  color: var(--text); font-weight: bold;
 }
 
-/* ── Catalog ─────────────────────────────────────────────────────────── */
-.catalog-head { font-size: 15px; margin: 4px 0 8px; text-align: center; color: var(--text); }
-.catalog-count { font-weight: normal; color: var(--muted); font-size: 12px; }
+.catalog-head { font-size: 18px; margin: 0; text-align: center; color: var(--text); }
+.catalog-count { font-weight: normal; color: var(--muted); font-size: 14.4px; }
 
-/* Two columns on a phone, fixed-width centred tiles from 560px up. Tiles in
-   a row stretch to the tallest, so the grid reads as even rows. */
+/* A grid, not CSS columns: columns balance content by height, so eight tiles
+   over five column boxes puts two in each and leaves the last one empty.
+   A grid places tiles across the row instead, which both fills every column
+   and reads in sort order. The tiles are uniform squares, so the ragged rows
+   that made columns worth trying cannot happen. Tracks share the full content
+   width, so the outer edges line up with the <hr> above. */
 .catalog {
   display: grid; gap: 4px;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 
 .tile {
-  /* No height cap: the excerpt is already trimmed to 180 characters, and a
-     cap would crop the tags off the longest tiles. */
+  /* Share of the square the thumbnail may take, leaving the rest for the
+     stats, format row, subject and tags. */
+  --thumb-max: 50%;
   position: relative; overflow: hidden;
+  /* Square at whatever width the column works out to, so every tile is the
+     same height without that height being hardcoded. Anything that does not
+     fit is clipped rather than stretching the box. */
+  aspect-ratio: 1 / 1;
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 5px 4px 6px;
-  text-align: center; font-size: 12px; line-height: 1.3;
+  text-align: center; font-size: 14.4px; line-height: 1.3;
   background: var(--tile-bg); border: 2px solid var(--tile-border);
 }
 .tile:hover { background: var(--reply-bg); border-color: var(--line); }
@@ -418,30 +450,67 @@ nav.opt-vals { gap: 3px 0; }
 
 .tile-hit { position: absolute; inset: 0; z-index: 1; }
 
+/* Fills the card's width; the height then follows the image's own aspect
+   ratio rather than a fixed number, so a wide screenshot is short and a
+   portrait photo is tall. --thumb-max stops one very tall image from eating
+   the whole card and squeezing the subject and tags out; past that the image
+   is cropped (cover) instead of being squashed out of shape. */
+/* --thumb-max is the flex basis, not a max-height: an item clamped by
+   max-height is frozen and can never shrink, which is what pinned the image
+   at full size and left the tags to be sliced instead. As a basis it holds
+   that size normally and still gives ground as a last resort, once the tags
+   have already been dropped, so a very long title is never clipped. */
 .tile-thumb {
-  display: block; flex: 0 0 auto;
-  width: auto; height: auto; max-width: 100%; max-height: 150px;
-  margin: 1px auto 3px; box-shadow: var(--thumb-shadow);
+  display: block; flex: 0 1 var(--thumb-max); min-height: 0;
+  width: 100%; height: auto;
+  object-fit: cover; object-position: center;
+  margin: 1px 0 3px; box-shadow: var(--thumb-shadow);
 }
-.tile-thumb-gen { width: 140px; max-width: 90%; height: 96px; background-size: cover; background-position: center; }
+/* The generated placeholder has no intrinsic size, so it gets a ratio. */
+.tile-thumb-gen {
+  width: 100%; height: auto; aspect-ratio: 3 / 2;
+  background-size: cover; background-position: center;
+}
 
-.tile-stats { color: var(--text); }
+.tile-stats { flex: 0 0 auto; color: var(--text); }
 .tile-meta {
+  flex: 0 0 auto;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0 5px;
-  max-width: 100%; font-size: 11px;
+  max-width: 100%; font-size: 13.2px;
 }
 .tile-board {
   position: relative; z-index: 2;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   text-decoration: none; color: var(--muted);
 }
-.tile-text { margin: 0; overflow-wrap: anywhere; }
-.tile-subject { display: block; color: var(--subject); }
+/* Holds the subject alone — the tile carries no body text. It never shrinks:
+   inside the fixed square the title is the one thing that has to stay
+   readable, so the tags give way first and the thumbnail before them. The
+   overflow rule is only a last resort. Muted here, but the subject sets its
+   own colour, so it does not inherit the dimming. */
+.tile-text {
+  margin: 0; overflow-wrap: anywhere; flex: 0 0 auto; min-height: 0; overflow: hidden;
+  color: var(--muted);
+}
+.tile-subject {
+  display: block; color: var(--subject);
+  font-size: 1.08em; line-height: 1.25; margin-bottom: 2px;
+}
+/* Never shrinks, so the row is never left sliced through the middle of a
+   line: the thumbnail above gives up its height instead. */
 .tile-tags {
-  margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px;
-  font-size: 11px;
+  margin: 0; flex: 0 0 auto; overflow: hidden;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px;
+  font-size: 13.2px;
 }
 .tile-tags a { position: relative; z-index: 2; text-decoration: none; }
+
+/* Ranged left instead of centred, via the masthead toggle (src/lib/align.ts).
+   Covers the subject, the excerpt, the stats and format rows, and the tags.
+   The thumbnail needs no rule here: it spans the full width either way. */
+:root[data-align='left'] .tile { align-items: flex-start; text-align: left; }
+:root[data-align='left'] .tile-meta,
+:root[data-align='left'] .tile-tags { justify-content: flex-start; }
 
 .fmt { font-weight: bold; color: var(--fmt-general); }
 .fmt-general { color: var(--fmt-general); }
@@ -455,57 +524,60 @@ nav.opt-vals { gap: 3px 0; }
 
 /* ── Post form ───────────────────────────────────────────────────────── */
 .postform-outer { text-align: center; }
+/* The thread reply box, ranged against the left edge instead of centred. */
+.postform-outer.is-left { text-align: left; }
 .postform { display: inline-block; width: min(100%, 520px); text-align: left; }
 
 .post-table { width: 100%; border-collapse: separate; border-spacing: 1px; }
 .post-table th {
   width: 76px; padding: 4px; vertical-align: top; text-align: left;
   background: var(--th-bg); color: var(--th-text);
-  font-size: 13px; font-weight: bold;
+  font-size: 15.6px; font-weight: bold;
 }
-.post-table th small { display: block; font-size: 10px; font-weight: normal; opacity: .8; }
+.post-table th small { display: block; font-size: 12px; font-weight: normal; opacity: .8; }
 .post-table td { padding: 0; vertical-align: top; }
 
 .post-table input[type='text'], .post-table textarea {
   display: block; width: 100%; margin: 0; padding: 3px 4px;
   background: var(--input-bg); color: var(--text);
   border: 1px solid var(--input-border); border-radius: 0;
-  /* 16px stops iOS zooming into the field; reset to 10pt from 560px up. */
-  font: 16px var(--font);
+  /* Must stay at or above 16px or iOS zooms into the field on focus; reset to
+     12pt from 560px up. */
+  font: 19.2px var(--font);
 }
 .post-table textarea { min-height: 110px; resize: vertical; }
 .post-table input:focus, .post-table textarea:focus { outline: 1px solid var(--link); outline-offset: -1px; }
 
 .with-submit { display: flex; align-items: center; gap: 3px; }
 .with-submit input { flex: 1; min-width: 0; }
-.with-submit .as-id { flex: 1; min-width: 0; padding: 0 4px; font-size: 13px; }
+.with-submit .as-id { flex: 1; min-width: 0; padding: 0 4px; font-size: 15.6px; }
 
-.radio-row { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 2px; font-size: 13px; }
+.radio-row { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 2px; font-size: 15.6px; }
 .fmt-pick { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; font-weight: bold; }
 .fmt-pick input { margin: 0; accent-color: currentcolor; }
 
-.tag-preview { font-size: 12px; color: var(--link); padding: 2px; }
+.tag-preview { font-size: 14.4px; color: var(--link); padding: 2px; }
 
-.file-input { font-size: 13px; padding: 3px 2px; max-width: 100%; }
+.file-input { font-size: 15.6px; padding: 3px 2px; max-width: 100%; }
 .upload { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px; }
 .upload-preview { width: 48px; height: 48px; object-fit: cover; box-shadow: var(--thumb-shadow); }
 .upload-meta { min-width: 0; overflow-wrap: anywhere; }
 
 .form-foot {
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-  margin-top: 3px; font-size: 12px;
+  margin-top: 3px; font-size: 14.4px;
 }
-.hint { font-size: 11px; color: var(--muted); }
-.error { margin: 3px 0 0; color: var(--capcode); font-size: 13px; font-weight: bold; }
+.hint { font-size: 13.2px; color: var(--muted); }
+.error { margin: 3px 0 0; color: var(--capcode); font-size: 15.6px; font-weight: bold; }
 
 .mode-bar {
   margin: 8px 0 4px; padding: 3px;
   background: var(--mode-bg); color: var(--mode-text);
-  text-align: center; font-weight: bold; font-size: 13px;
+  text-align: center; font-weight: bold; font-size: 15.6px;
 }
 
 /* ── Thread ──────────────────────────────────────────────────────────── */
-.thread-links { font-size: 13px; }
+.thread-links { font-size: 15.6px; }
 .thread-stat { color: var(--muted); margin-left: 6px; }
 
 .post { scroll-margin-top: 40px; }
@@ -514,7 +586,7 @@ nav.opt-vals { gap: 3px 0; }
 .post.op::after { content: ''; display: block; clear: both; }
 .post.op:target { background: var(--highlight); }
 
-.fileinfo { margin: 0 0 2px; font-size: 11px; color: var(--muted); }
+.fileinfo { margin: 0 0 2px; font-size: 13.2px; color: var(--muted); }
 
 /* Click to open the attachment in place, as imageboards do: browsers block
    opening a data: URL in a new tab, so there is nowhere else for it to go. */
@@ -533,10 +605,16 @@ nav.opt-vals { gap: 3px 0; }
   background-size: cover; background-position: center;
 }
 
-.intro { margin: 0 0 4px; font-size: 13px; }
+.intro { margin: 0 0 4px; font-size: 15.6px; }
 .subject { display: inline; font-size: inherit; font-weight: bold; color: var(--subject); }
 .name { color: var(--name); font-weight: bold; }
-.poster-id { color: var(--text); }
+/* The ID takes the name's slot and its colour, and is a button: clicking it
+   quotes the post into the reply box. */
+.poster-id {
+  cursor: pointer; background: none; border: 0; padding: 0;
+  font: inherit; color: var(--name); font-weight: bold;
+}
+.poster-id:hover { color: var(--link-hover); text-decoration: underline; }
 .op-badge { color: var(--capcode); font-weight: bold; }
 .intro time { color: var(--text); }
 .post-no {
@@ -545,10 +623,10 @@ nav.opt-vals { gap: 3px 0; }
 }
 .post-no:hover { color: var(--link-hover); text-decoration: underline; }
 
-.post-tags { margin: 0 0 4px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 0 8px; }
+.post-tags { margin: 0 0 4px; font-size: 14.4px; display: flex; flex-wrap: wrap; gap: 0 8px; }
 .post-tags a { text-decoration: none; }
 
-.post-body { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.post-body { font-size: 16.8px; line-height: 1.3; overflow-wrap: anywhere; }
 .post-body p { margin: 0; white-space: pre-wrap; }
 .greentext { color: var(--quote); }
 .quotelink { color: var(--quotelink); text-decoration: underline; }
@@ -568,18 +646,20 @@ nav.opt-vals { gap: 3px 0; }
 
 /* ── Larger screens ──────────────────────────────────────────────────── */
 @media (min-width: 560px) {
-  body { font-size: 10pt; }
+  body { font-size: 12pt; }
   .page { padding: 0 12px 16px; }
-  .boardlist { font-size: 9pt; padding: 3px 8px; }
+  .boardlist { font-size: 10.8pt; padding: 3px 8px; }
   .dir { grid-template-columns: repeat(2, 1fr); }
   .box-layered { margin: 4px 10px 22px 0; box-shadow: 10px 10px 0 -1px var(--layer), 10px 10px 0 0 var(--line); }
   .dir-list > li { padding: 1px 0; }
-  .catalog { grid-template-columns: repeat(auto-fill, 196px); justify-content: center; }
-  .tile { font-size: 11px; }
-  .opts { font-size: 12px; gap: 3px; }
+  .catalog-bar { grid-template-columns: 1fr auto 1fr; }
+  /* Exactly five across, however wide the window is. */
+  .catalog { grid-template-columns: repeat(5, 1fr); }
+  .tile { font-size: 13.2px; --thumb-max: 52%; }
+  .opts { font-size: 14.4px; gap: 3px; }
   .post-table th { width: 85px; }
-  .post-table input[type='text'], .post-table textarea { font-size: 10pt; }
-  .post-body { font-size: 13px; }
+  .post-table input[type='text'], .post-table textarea { font-size: 12pt; }
+  .post-body { font-size: 15.6px; }
   .post.reply { max-width: 94%; margin: 0.2em 4px; }
   .op-image img { max-width: 250px; max-height: 250px; }
   .op-image { margin-right: 20px; }

@@ -2,11 +2,11 @@ import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { childBoards, leaf } from '../data/categories'
 import { FORMATS, type FormatId } from '../data/formats'
-import type { Sort } from '../lib/types'
 
 /**
  * The board page's controls as compact labelled text rows, in place of the
- * old sidebar: neighbouring boards, format and tag filters, and the sort.
+ * old sidebar: neighbouring boards, and the format and tag filters. The sort
+ * sits beside the catalog heading instead.
  * Everything is inline text, so it wraps on a phone instead of needing a drawer.
  */
 export function BoardOptions({
@@ -14,21 +14,17 @@ export function BoardOptions({
   tags,
   activeTags,
   activeFormats,
-  sort,
   onToggleTag,
   onClearTags,
   onToggleFormat,
-  onSort,
 }: {
   boardPath: string
   tags: { tag: string; count: number }[]
   activeTags: string[]
   activeFormats: FormatId[]
-  sort: Sort
   onToggleTag: (tag: string) => void
   onClearTags: () => void
   onToggleFormat: (format: FormatId) => void
-  onSort: (sort: Sort) => void
 }) {
   // The board's children if it has any, otherwise its siblings.
   const own = childBoards(boardPath)
@@ -114,18 +110,6 @@ export function BoardOptions({
             </li>
           )}
         </ul>
-      </div>
-
-      <div className="opt-row">
-        <label className="opt-label" htmlFor="sort-select">
-          Sort by
-        </label>
-        <div className="opt-vals">
-          <select id="sort-select" className="sort-select" value={sort} onChange={(e) => onSort(e.target.value as Sort)}>
-            <option value="hot">Hot</option>
-            <option value="recent">Last reply</option>
-          </select>
-        </div>
       </div>
     </div>
   )

@@ -61,49 +61,6 @@ export function Thread({ boardPath, threadId }: { boardPath: string; threadId: n
     <div className="page thread">
       <BoardHeader boardPath={thread.boardPath} title={board?.title ?? thread.boardPath} />
 
-      <div className="mode-bar">Posting mode: Reply</div>
-      <div className="postform-outer">
-        <form className="postform" onSubmit={submit} aria-label="Reply">
-          <table className="post-table">
-            <tbody>
-              <tr>
-                <th>Poster</th>
-                <td>
-                  <div className="with-submit">
-                    <span className="as-id">
-                      <span className="name">Anonymous</span> ID: <code>{myId}</code>
-                    </span>
-                    <button type="submit" className="btn">
-                      New Reply
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <th>
-                  <label htmlFor="reply-body">Comment</label>
-                  <small>
-                    {body.length}/{BODY_MAX}
-                  </small>
-                </th>
-                <td>
-                  <textarea
-                    id="reply-body"
-                    ref={boxRef}
-                    value={body}
-                    rows={5}
-                    maxLength={BODY_MAX}
-                    onChange={(e) => setBody(e.target.value)}
-                    placeholder={'Click a No. below to quote it.\n>greentext'}
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          {error && <p className="error">{error}</p>}
-        </form>
-      </div>
-
       <hr />
       <nav className="thread-links" id="top">
         [<Link to={back}>Return</Link>] [<a href="#bottom">Go to bottom</a>]
@@ -161,11 +118,56 @@ export function Thread({ boardPath, threadId }: { boardPath: string; threadId: n
           {thread.replyCount} {thread.replyCount === 1 ? 'reply' : 'replies'}
         </span>
       </nav>
+
+      {/* The reply box sits under the thread, ranged left, so quoting a post
+          reads top-to-bottom: read the thread, then write underneath it. */}
+      <div className="mode-bar">Posting mode: Reply</div>
+      <div className="postform-outer is-left">
+        <form className="postform" onSubmit={submit} aria-label="Reply">
+          <table className="post-table">
+            <tbody>
+              <tr>
+                <th>Poster</th>
+                <td>
+                  <div className="with-submit">
+                    <span className="as-id">
+                      ID: <code>{myId}</code>
+                    </span>
+                    <button type="submit" className="btn">
+                      New Reply
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>
+                  <label htmlFor="reply-body">Comment</label>
+                  <small>
+                    {body.length}/{BODY_MAX}
+                  </small>
+                </th>
+                <td>
+                  <textarea
+                    id="reply-body"
+                    ref={boxRef}
+                    value={body}
+                    rows={5}
+                    maxLength={BODY_MAX}
+                    onChange={(e) => setBody(e.target.value)}
+                    placeholder={'Click an ID or No. above to reply to it.\n>greentext'}
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          {error && <p className="error">{error}</p>}
+        </form>
+      </div>
     </div>
   )
 }
 
-/** `[Format] Subject Anonymous ID: abcd1234 (OP) 29/11/26 (Sun) 14:03 No.4821` */
+/** `[Format] Subject No.4821 1y8q91xy [OP] 29/11/26 (Sun) 14:03` */
 function Intro({
   post,
   thread,
@@ -186,17 +188,27 @@ function Intro({
           <h2 className="subject">{thread.title}</h2>{' '}
         </>
       )}
-      <span className="name">Anonymous</span>{' '}
-      <span className="poster-id" title="Same ID means same person, in this thread only">
-        ID: {posterId(thread.id, post.token)}
-      </span>{' '}
-      {post.isOp && <span className="op-badge">(OP)</span>}{' '}
-      <time dateTime={new Date(post.createdAt).toISOString()} title={relativeTime(post.createdAt)}>
-        {boardDate(post.createdAt)}
-      </time>{' '}
       <button type="button" className="post-no" title="Quote this post" onClick={() => onQuote(post.id)}>
         No.{post.id}
-      </button>
+      </button>{' '}
+      {/* The ID stands in for the poster's name, and clicking it quotes the
+          post so the reply box addresses that person. */}
+      <button
+        type="button"
+        className="poster-id"
+        title="Reply to this poster. The same ID is the same person, in this thread only."
+        onClick={() => onQuote(post.id)}
+      >
+        {posterId(thread.id, post.token)}
+      </button>{' '}
+      {post.isOp && (
+        <>
+          <span className="op-badge">[OP]</span>{' '}
+        </>
+      )}
+      <time dateTime={new Date(post.createdAt).toISOString()} title={relativeTime(post.createdAt)}>
+        {boardDate(post.createdAt)}
+      </time>
     </p>
   )
 }

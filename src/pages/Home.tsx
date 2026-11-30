@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { categories, childBoards, leaf } from '../data/categories'
-import { listThreads, opPost, threadCount, useDb } from '../lib/store'
+import { listThreads, threadCount, useDb } from '../lib/store'
 import { ThreadCard } from '../components/ThreadCard'
 
 /**
@@ -76,7 +76,7 @@ export function Home() {
         <div className="box-content">
           <div className="catalog">
             {active.map((t) => (
-              <ThreadCard key={t.id} thread={t} preview={opPost(db, t.id)?.body ?? ''} showBoard />
+              <ThreadCard key={t.id} thread={t} showBoard />
             ))}
           </div>
         </div>
